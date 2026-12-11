@@ -50,6 +50,7 @@ npm test                      # parser + recurrence tests
 **Install it like an app:** in Chrome, open the ⋮ menu → **Cast, save and share** → **Install page as app**.
 
 ## Notes and limits
+- `vercel.json` pins the server to Mumbai (`bom1`), next to the Atlas cluster. If you move the database to another region, change it there too: every query travels between the two.
 - To sign out every device, change `SESSION_SECRET` in Vercel and redeploy.
 - Failed logins are slowed by 1 second but not locked out, so use a strong password.
 - Not in v1: reminders, inbox, linking goals to tasks, undoing a recurring tick, dark mode.
