@@ -9,7 +9,11 @@ export async function db(): Promise<Db> {
   await connection(); // DB data is per-request: never read it at build time
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set (see .env.example)");
-  g._mongo ??= new MongoClient(uri).connect();
+  g._mongo ??= new MongoClient(uri, { serverSelectionTimeoutMS: 10_000 }).connect().catch((e) => {
+    g._mongo = undefined; // don't cache a failed connect: retry on the next request
+    console.error("MongoDB connect failed:", e.message);
+    throw e;
+  });
   return (await g._mongo).db();
 }
 
