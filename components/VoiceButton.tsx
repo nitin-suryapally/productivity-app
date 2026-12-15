@@ -51,7 +51,7 @@ export function VoiceButton({ target }: { target: string }) {
     <span className="inline-flex items-center gap-2">
       <button type="button" onClick={() => (listening ? rec.current?.stop() : start())}
         aria-pressed={listening} aria-label={listening ? "Stop dictation" : "Dictate idea"}
-        className={`rounded px-3 py-2 ${listening ? "animate-pulse bg-red-600 text-white" : "bg-gray-100 hover:bg-gray-200"}`}>
+        className={`rounded px-3 py-2 ${listening ? "animate-pulse bg-red-600 text-[#fff]" : "bg-gray-100 hover:bg-gray-200"}`}>
         {listening ? "■ Stop" : "🎤"}
       </button>
       {error && <span role="alert" className="text-xs text-red-600">{error}</span>}

@@ -5,8 +5,9 @@ import { refresh } from "next/cache";
 import { tasks, goals, ideas } from "@/lib/db";
 import { COOKIE, verifyToken } from "@/lib/auth";
 import { parseQuickAdd, extractTags } from "@/lib/quickadd";
-import { nextDue } from "@/lib/recurrence";
-import { IDEA_STATUSES, type IdeaStatus } from "@/lib/types";
+import { firstOnOrAfter, nextDue } from "@/lib/recurrence";
+import { addDays, civil, fromCivil, localHM } from "@/lib/time";
+import { IDEA_STATUSES, type IdeaStatus, type Priority } from "@/lib/types";
 
 // Actions are reachable via any route (even /login), so the proxy alone isn't enough.
 async function guard() {
@@ -35,6 +36,45 @@ export async function toggleTask(f: FormData) {
   } else {
     await col.updateOne({ _id: t._id }, { $set: { done: !t.done, completions: t.done ? [] : [now] } });
   }
+  refresh();
+}
+
+export async function updateTask(f: FormData) {
+  await guard();
+  const title = str(f, "title", 500);
+  if (!title) return;
+  const date = str(f, "date", 10), time = str(f, "time", 5);
+  const rep = str(f, "repeat", 100); // "every mon, wed" / "daily": reuse the quick-add grammar
+  const repeat = rep ? parseQuickAdd(rep).repeat : null;
+  const hasTime = /^\d{2}:\d{2}$/.test(time);
+  let day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + "T00:00:00Z") : null;
+  if (!day && (repeat || hasTime)) day = civil(new Date()); // same rule as quick-add
+  if (day && repeat) day = firstOnOrAfter(repeat, day);
+  const [h, min] = hasTime ? time.split(":").map(Number) : [0, 0];
+  const prio = str(f, "priority", 4);
+  const tags = [...new Set(str(f, "tags", 500).split(/[\s,]+/).map((s) => s.replace(/^#/, "").toLowerCase())
+    .filter((s) => /^[\p{L}\p{N}_-]+$/u.test(s)))];
+  await (await tasks()).updateOne({ _id: oid(f) }, { $set: {
+    title, due: day ? fromCivil(day, h, min) : null, hasTime, repeat,
+    priority: ["high", "med", "low"].includes(prio) ? (prio as Priority) : null, tags,
+  } });
+  refresh();
+}
+
+/** Recurring: skip to the next scheduled day (no tick, so the streak honestly breaks). One-off: push by `days`. */
+export async function snoozeTask(f: FormData) {
+  await guard();
+  const col = await tasks();
+  const t = await col.findOne({ _id: oid(f) });
+  if (!t) return;
+  const now = new Date();
+  let due = nextDue(t, now);
+  if (!t.repeat) {
+    const days = Math.min(30, Math.max(1, Number(f.get("days")) || 1));
+    const { h, min } = t.due && t.hasTime ? localHM(t.due) : { h: 0, min: 0 };
+    due = fromCivil(addDays(civil(now), days), h, min);
+  }
+  await col.updateOne({ _id: t._id }, { $set: { due } });
   refresh();
 }
 

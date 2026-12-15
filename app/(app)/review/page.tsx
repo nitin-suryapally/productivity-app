@@ -3,6 +3,7 @@ import { tasks, goals, ideas } from "@/lib/db";
 import { civil, dayKey, fromCivil, weekStart, addDays } from "@/lib/time";
 import { scheduledDaysBack, streak } from "@/lib/recurrence";
 import { fmtDate, fmtDue, fmtRepeat } from "@/lib/format";
+import { Heatmap } from "@/components/Heatmap";
 
 const DAY = 86_400_000;
 
@@ -42,9 +43,10 @@ async function Review() {
       <Block title="Done this week" count={doneOnce.length} empty="Nothing finished yet this week.">
         {doneOnce.map((t) => <li key={String(t._id)}>✓ {t.title}</li>)}
       </Block>
-      <Block title="Habits" count={habits.length} empty="No recurring tasks.">
+      <Block title="Habits (last 12 weeks)" count={habits.length} empty="No recurring tasks.">
         {habits.map(({ t, thisWeek, streak: s }) => (
-          <li key={String(t._id)}>{t.title} <span className="text-gray-500">· {fmtRepeat(t.repeat)} · {thisWeek}× this week{s ? ` · 🔥 ${s}` : ""}</span></li>
+          <li key={String(t._id)}>{t.title} <span className="text-gray-500">· {fmtRepeat(t.repeat)} · {thisWeek}× this week{s ? ` · 🔥 ${s}` : ""}</span>
+            <Heatmap t={t} now={now} /></li>
         ))}
       </Block>
       <Block title="Slipped (overdue)" count={slipped.length} empty="Nothing overdue. 🎉">

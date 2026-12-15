@@ -79,3 +79,26 @@ export function streak(scheduled: Date[], completed: Set<string>, todayKey: stri
   }
   return n;
 }
+
+export type Cell = "done" | "missed" | "open" | "off";
+
+/**
+ * Heatmap state of each day in `days` (oldest first).
+ *
+ * @param scheduled  dayKey()s of scheduled days, from scheduledDaysBack (today back to creation; never future days)
+ * @param completed  dayKey()s on which the task was ticked off
+ * @param todayKey   dayKey() of today
+ */
+export function heatmapCells(days: Date[], scheduled: Set<string>, completed: Set<string>, todayKey: string): Cell[] {
+  // Same rule as streak(): a tick counts for a scheduled day until the next scheduled day,
+  // so a late tick colours the day it was due. Ticks on unscheduled days don't get their own cell.
+  const sched = [...scheduled].sort();
+  const done = [...completed];
+  return days.map((d) => {
+    const k = dayKey(d);
+    if (!scheduled.has(k)) return "off";
+    const until = sched.find((s) => s > k) ?? "9999-12-31";
+    if (done.some((c) => c >= k && c < until)) return "done";
+    return k === todayKey ? "open" : "missed";
+  });
+}

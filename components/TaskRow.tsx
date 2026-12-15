@@ -1,8 +1,11 @@
-import { toggleTask, deleteTask } from "@/app/actions";
+import { toggleTask, deleteTask, updateTask, snoozeTask } from "@/app/actions";
 import { fmtDue, fmtRepeat } from "@/lib/format";
 import { scheduledDaysBack, streak } from "@/lib/recurrence";
-import { civil, dayKey } from "@/lib/time";
+import { civil, dayKey, localHM } from "@/lib/time";
 import type { Task } from "@/lib/types";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const BTN = "rounded bg-gray-100 px-2 py-1 hover:bg-gray-200";
 
 const PRIO_STYLE = { high: "text-red-600", med: "text-amber-600", low: "text-gray-400" };
 
@@ -30,6 +33,44 @@ export function TaskRow({ t, now }: { t: Task; now: Date }) {
           {s > 0 && <span>🔥 {s}</span>}
           {t.tags.map((tag) => <span key={tag} className="text-blue-600">#{tag}</span>)}
         </p>
+        {/* key changes when the task does, so the panel closes and its defaults refresh after a save */}
+        <details key={`${t.title}|${t.due?.getTime()}|${t.priority}|${t.tags}|${fmtRepeat(t.repeat)}`} className="text-sm">
+          <summary className="w-fit cursor-pointer text-xs text-gray-400 hover:text-gray-900">Edit</summary>
+          {!t.done && t.due && (
+            <form action={snoozeTask} className="mt-2 flex gap-2 text-xs">
+              <input type="hidden" name="id" value={id} />
+              {t.repeat
+                ? <button className={BTN}>Skip to next</button>
+                : <><button name="days" value="1" className={BTN}>Tomorrow</button>
+                    <button name="days" value="7" className={BTN}>Next week</button></>}
+            </form>
+          )}
+          <form action={updateTask} className="mt-2 grid grid-cols-2 gap-2 rounded border p-2">
+            <input type="hidden" name="id" value={id} />
+            <label className="col-span-2">Title
+              <input name="title" required maxLength={500} defaultValue={t.title} className="mt-0.5 w-full rounded border px-2 py-1" />
+            </label>
+            <label>Date
+              <input type="date" name="date" defaultValue={t.due ? dayKey(civil(t.due)) : ""} className="mt-0.5 w-full rounded border px-2 py-1" />
+            </label>
+            <label>Time
+              <input type="time" name="time" defaultValue={t.due && t.hasTime ? `${pad(localHM(t.due).h)}:${pad(localHM(t.due).min)}` : ""}
+                className="mt-0.5 w-full rounded border px-2 py-1" />
+            </label>
+            <label>Priority
+              <select name="priority" defaultValue={t.priority ?? ""} className="mt-0.5 w-full rounded border px-2 py-1">
+                <option value="">None</option><option value="high">High</option><option value="med">Medium</option><option value="low">Low</option>
+              </select>
+            </label>
+            <label>Repeat
+              <input name="repeat" defaultValue={fmtRepeat(t.repeat)} placeholder="every mon, wed · daily" className="mt-0.5 w-full rounded border px-2 py-1" />
+            </label>
+            <label className="col-span-2">Tags
+              <input name="tags" defaultValue={t.tags.map((x) => "#" + x).join(" ")} placeholder="#health #work" className="mt-0.5 w-full rounded border px-2 py-1" />
+            </label>
+            <button className="col-span-2 rounded bg-black px-3 py-1.5 text-white">Save</button>
+          </form>
+        </details>
       </div>
       <form action={deleteTask}>
         <input type="hidden" name="id" value={id} />
