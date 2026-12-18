@@ -3,8 +3,12 @@ import { fmtDue, fmtRepeat } from "@/lib/format";
 import { scheduledDaysBack, streak } from "@/lib/recurrence";
 import { civil, dayKey, localHM } from "@/lib/time";
 import type { Task } from "@/lib/types";
+import { ConfirmButton } from "./ConfirmButton";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+// Same grammar parseQuickAdd accepts; HTML patterns are case-sensitive, hence [Ee].
+const WD = "([Ss]un|[Mm]on|[Tt]ue|[Ww]ed|[Tt]hu|[Ff]ri|[Ss]at)[a-zA-Z]*";
+const REPEAT_RE = `\\s*([Dd]aily|[Ww]eekly|[Mm]onthly|[Ee]very\\s+([Dd]ay|[Ww]eek|[Mm]onth|${WD}(\\s*(,|and|&)?\\s*${WD})*))\\s*`;
 const BTN = "rounded bg-gray-100 px-2 py-1 hover:bg-gray-200";
 
 const PRIO_STYLE = { high: "text-red-600", med: "text-amber-600", low: "text-gray-400" };
@@ -63,7 +67,8 @@ export function TaskRow({ t, now }: { t: Task; now: Date }) {
               </select>
             </label>
             <label>Repeat
-              <input name="repeat" defaultValue={fmtRepeat(t.repeat)} placeholder="every mon, wed · daily" className="mt-0.5 w-full rounded border px-2 py-1" />
+              <input name="repeat" defaultValue={fmtRepeat(t.repeat)} placeholder="every mon, wed · daily"
+                pattern={REPEAT_RE} title="Like: daily, weekly, monthly, every day, every mon, every mon, wed and fri" className="mt-0.5 w-full rounded border px-2 py-1" />
             </label>
             <label className="col-span-2">Tags
               <input name="tags" defaultValue={t.tags.map((x) => "#" + x).join(" ")} placeholder="#health #work" className="mt-0.5 w-full rounded border px-2 py-1" />
@@ -74,7 +79,7 @@ export function TaskRow({ t, now }: { t: Task; now: Date }) {
       </div>
       <form action={deleteTask}>
         <input type="hidden" name="id" value={id} />
-        <button aria-label={`Delete "${t.title}"`} className="text-gray-300 hover:text-red-600 focus:text-red-600">✕</button>
+        <ConfirmButton message={`Delete "${t.title}"?`} aria-label={`Delete "${t.title}"`} className="text-gray-300 hover:text-red-600 focus:text-red-600">✕</ConfirmButton>
       </form>
     </li>
   );

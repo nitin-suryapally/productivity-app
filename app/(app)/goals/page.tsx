@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { goals } from "@/lib/db";
 import { addGoal, updateGoal, deleteGoal } from "@/app/actions";
 import { fmtDate } from "@/lib/format";
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { ProgressSlider } from "@/components/ProgressSlider";
 
 async function GoalList() {
   const list = await (await goals()).find().sort({ updatedAt: -1 }).toArray();
@@ -23,8 +25,7 @@ async function GoalList() {
               <input type="hidden" name="id" value={id} />
               <label className="flex items-center gap-3 text-sm">
                 <span className="w-20">Progress</span>
-                <input type="range" name="progress" min={0} max={100} step={5} defaultValue={g.progress} className="flex-1" />
-                <span className="w-10 text-right">{g.progress}%</span>
+                <ProgressSlider value={g.progress} />
               </label>
               <label className="block text-sm">
                 <span className="sr-only">Notes</span>
@@ -32,7 +33,7 @@ async function GoalList() {
               </label>
               <div className="flex gap-2">
                 <button className="rounded bg-black px-3 py-1 text-sm text-white">Save</button>
-                <button formAction={deleteGoal} className="rounded px-3 py-1 text-sm text-gray-500 hover:text-red-600">Delete</button>
+                <ConfirmButton formAction={deleteGoal} message={`Delete goal "${g.title}" and its notes?`} className="rounded px-3 py-1 text-sm text-gray-500 hover:text-red-600">Delete</ConfirmButton>
               </div>
             </form>
           </li>

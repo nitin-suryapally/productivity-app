@@ -6,7 +6,7 @@ import { tasks, goals, ideas, diary } from "@/lib/db";
 import { COOKIE, verifyToken } from "@/lib/auth";
 import { parseQuickAdd, extractTags } from "@/lib/quickadd";
 import { firstOnOrAfter, nextDue } from "@/lib/recurrence";
-import { addDays, civil, fromCivil, localHM } from "@/lib/time";
+import { addDays, civil, fromCivil, isRealDay, localHM } from "@/lib/time";
 import { IDEA_STATUSES, type IdeaStatus, type Priority } from "@/lib/types";
 
 // Actions are reachable via any route (even /login), so the proxy alone isn't enough.
@@ -46,6 +46,7 @@ export async function updateTask(f: FormData) {
   const date = str(f, "date", 10), time = str(f, "time", 5);
   const rep = str(f, "repeat", 100); // "every mon, wed" / "daily": reuse the quick-add grammar
   const repeat = rep ? parseQuickAdd(rep).repeat : null;
+  if (rep && !repeat) return; // the form's pattern blocks this; never silently drop a repeat
   const hasTime = /^\d{2}:\d{2}$/.test(time);
   let day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + "T00:00:00Z") : null;
   if (!day && (repeat || hasTime)) day = civil(new Date()); // same rule as quick-add
@@ -130,7 +131,7 @@ export async function deleteIdea(f: FormData) {
 /** Autosaved from the diary editor. Empty text deletes the day's entry. */
 export async function saveDiary(day: string, text: string) {
   await guard();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error("Bad day");
+  if (!isRealDay(day)) throw new Error("Bad day");
   const col = await diary();
   if (!text.trim()) await col.deleteOne({ _id: day });
   else await col.updateOne({ _id: day }, { $set: { text: text.slice(0, 100_000), updatedAt: new Date() } }, { upsert: true });

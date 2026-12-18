@@ -39,6 +39,11 @@ export function localHM(instant: Date, zone = tz()) {
 
 export const addDays = (day: Date, n: number) => new Date(day.getTime() + n * DAY);
 export const dayKey = (day: Date) => day.toISOString().slice(0, 10);
+/** "2026-02-28" yes; "2026-02-31" no (JS would roll it over to 3 March). */
+export function isRealDay(s: string) {
+  const d = new Date(s + "T00:00:00Z"); // month 13 etc. give Invalid Date
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(d.getTime()) && dayKey(d) === s;
+}
 export const daysBetween = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY);
 
 /** Monday of the local week containing `instant`. */

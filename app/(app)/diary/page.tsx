@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { diary } from "@/lib/db";
-import { addDays, civil, dayKey } from "@/lib/time";
+import { addDays, civil, dayKey, isRealDay } from "@/lib/time";
 import { DiaryEditor } from "@/components/DiaryEditor";
 
 type SP = Promise<{ date?: string | string[] }>;
@@ -12,7 +12,7 @@ async function Diary({ searchParams }: { searchParams: SP }) {
   const [sp, col] = await Promise.all([searchParams, diary()]);
   const today = dayKey(civil(new Date())); // after the first await: request time, not build time
   const asked = String(sp.date ?? "");
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(asked) && !isNaN(Date.parse(asked)) && asked <= today ? asked : today;
+  const day = isRealDay(asked) && asked <= today ? asked : today;
   // shortcut: lists the newest 100 entries only; add paging or search once there are more
   const [entry, past] = await Promise.all([
     col.findOne({ _id: day }),
@@ -34,7 +34,7 @@ async function Diary({ searchParams }: { searchParams: SP }) {
           <button className="rounded bg-gray-100 px-2 hover:bg-gray-200">Go</button>
         </form>
       </div>
-      <DiaryEditor key={day} day={day} text={entry?.text ?? ""} label={label} />
+      <DiaryEditor key={day} day={day} text={entry?.text ?? ""} label={label} isToday={day === today} />
 
       <h2 className="mb-2 mt-8 font-semibold">Past entries <span className="font-normal text-gray-500">{past.length}</span></h2>
       {past.length ? (

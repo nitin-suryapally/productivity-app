@@ -4,7 +4,7 @@ import { saveDiary } from "@/app/actions";
 import { VoiceButton } from "./VoiceButton";
 
 // Autosaves 1s after typing stops, and on blur, so an entry is never lost by navigating away.
-export function DiaryEditor({ day, text, label }: { day: string; text: string; label: string }) {
+export function DiaryEditor({ day, text, label, isToday }: { day: string; text: string; label: string; isToday: boolean }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [status, setStatus] = useState<"saved" | "unsaved" | "saving" | "error">("saved");
 
@@ -43,7 +43,7 @@ export function DiaryEditor({ day, text, label }: { day: string; text: string; l
     <div className="space-y-2">
       <label htmlFor="diary-text" className="sr-only">Diary entry for {label}</label>
       <textarea id="diary-text" ref={ref} defaultValue={text} rows={14} maxLength={100_000}
-        placeholder="How was today?" className="w-full rounded border px-3 py-2 leading-relaxed" />
+        placeholder={isToday ? "How was today?" : "What happened this day?"} className="w-full rounded border px-3 py-2 leading-relaxed" />
       <div className="flex items-center gap-3 text-sm">
         <VoiceButton target="diary-text" />
         <span role="status" className={status === "error" ? "text-red-600" : "text-gray-500"}>

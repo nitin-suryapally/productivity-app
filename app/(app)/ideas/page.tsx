@@ -9,9 +9,11 @@ import { IDEA_STATUSES, type Idea } from "@/lib/types";
 import { TagChips } from "@/components/TagChips";
 import { VoiceButton } from "@/components/VoiceButton";
 import { IdeaStatus } from "@/components/IdeaStatus";
+import { ConfirmButton } from "@/components/ConfirmButton";
 
 type SP = Promise<{ [k: string]: string | string[] | undefined }>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+const short = (s: string) => { s = s.replace(/\s+/g, " ").trim(); return s.length > 40 ? s.slice(0, 40).trimEnd() + "…" : s; };
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 async function Chips() {
@@ -54,10 +56,11 @@ async function IdeaList({ searchParams }: { searchParams: SP }) {
                 <li key={String(i._id)} className="flex items-start gap-3 py-2">
                   <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{i.text}</p>
                   <span className="shrink-0 text-xs text-gray-400">{fmtDate(i.createdAt)}</span>
-                  <IdeaStatus id={String(i._id)} status={i.status} />
+                  <IdeaStatus id={String(i._id)} status={i.status} label={short(i.text)} />
                   <form action={deleteIdea}>
                     <input type="hidden" name="id" value={String(i._id)} />
-                    <button aria-label="Delete idea" className="text-gray-300 hover:text-red-600 focus:text-red-600">✕</button>
+                    <ConfirmButton message={`Delete idea "${short(i.text)}"?`} aria-label={`Delete idea "${short(i.text)}"`}
+                      className="text-gray-300 hover:text-red-600 focus:text-red-600">✕</ConfirmButton>
                   </form>
                 </li>
               ))}
