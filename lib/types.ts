@@ -18,6 +18,9 @@ export type Task = {
 
 export type Goal = { _id?: ObjectId; title: string; progress: number; notes: string; updatedAt: Date };
 
+// One entry per local day; _id is the day ("2026-12-18"), so there can never be two.
+export type DiaryEntry = { _id: string; text: string; updatedAt: Date };
+
 export const IDEA_STATUSES = ["new", "exploring", "doing", "done", "dropped"] as const;
 export type IdeaStatus = (typeof IDEA_STATUSES)[number];
 export type Idea = { _id?: ObjectId; text: string; tags: string[]; status: IdeaStatus; createdAt: Date; updatedAt: Date };

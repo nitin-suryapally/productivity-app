@@ -1,6 +1,6 @@
 import { MongoClient, type Db } from "mongodb";
 import { connection } from "next/server";
-import type { Task, Goal, Idea } from "./types";
+import type { Task, Goal, Idea, DiaryEntry } from "./types";
 
 // One client per server instance: serverless functions reuse it across requests.
 const g = globalThis as unknown as { _mongo?: Promise<MongoClient> };
@@ -20,3 +20,4 @@ export async function db(): Promise<Db> {
 export const tasks = async () => (await db()).collection<Task>("tasks");
 export const goals = async () => (await db()).collection<Goal>("goals");
 export const ideas = async () => (await db()).collection<Idea>("ideas");
+export const diary = async () => (await db()).collection<DiaryEntry>("diary");

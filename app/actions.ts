@@ -2,7 +2,7 @@
 import { ObjectId } from "mongodb";
 import { cookies } from "next/headers";
 import { refresh } from "next/cache";
-import { tasks, goals, ideas } from "@/lib/db";
+import { tasks, goals, ideas, diary } from "@/lib/db";
 import { COOKIE, verifyToken } from "@/lib/auth";
 import { parseQuickAdd, extractTags } from "@/lib/quickadd";
 import { firstOnOrAfter, nextDue } from "@/lib/recurrence";
@@ -124,5 +124,15 @@ export async function setIdeaStatus(id: string, status: IdeaStatus) {
 export async function deleteIdea(f: FormData) {
   await guard();
   await (await ideas()).deleteOne({ _id: oid(f) });
+  refresh();
+}
+
+/** Autosaved from the diary editor. Empty text deletes the day's entry. */
+export async function saveDiary(day: string, text: string) {
+  await guard();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error("Bad day");
+  const col = await diary();
+  if (!text.trim()) await col.deleteOne({ _id: day });
+  else await col.updateOne({ _id: day }, { $set: { text: text.slice(0, 100_000), updatedAt: new Date() } }, { upsert: true });
   refresh();
 }

@@ -38,6 +38,7 @@ export function VoiceButton({ target }: { target: string }) {
         else interim += res[0].transcript;
       }
       el.value = before + finalText + interim;
+      el.dispatchEvent(new Event("input", { bubbles: true })); // lets autosaving editors notice dictated text
     };
     r.onerror = (e) => setError(e.error === "not-allowed" ? "Microphone access was blocked." : `Voice error: ${e.error}`);
     r.onend = () => setListening(false);
@@ -50,7 +51,7 @@ export function VoiceButton({ target }: { target: string }) {
   return (
     <span className="inline-flex items-center gap-2">
       <button type="button" onClick={() => (listening ? rec.current?.stop() : start())}
-        aria-pressed={listening} aria-label={listening ? "Stop dictation" : "Dictate idea"}
+        aria-pressed={listening} aria-label={listening ? "Stop dictation" : "Start dictation"}
         className={`rounded px-3 py-2 ${listening ? "animate-pulse bg-red-600 text-[#fff]" : "bg-gray-100 hover:bg-gray-200"}`}>
         {listening ? "■ Stop" : "🎤"}
       </button>

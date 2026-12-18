@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { logout } from "@/app/login/actions";
 
-const LINKS = [["/", "Today"], ["/tasks", "Tasks"], ["/goals", "Goals"], ["/ideas", "Ideas"], ["/review", "Review"]];
+const LINKS = [["/", "Today"], ["/tasks", "Tasks"], ["/goals", "Goals"], ["/ideas", "Ideas"], ["/diary", "Diary"], ["/review", "Review"]];
 
 export function Nav() {
   return (
